@@ -1,0 +1,45 @@
+services:
+  ingestor:
+    build:
+      context: ./agents/ingestor
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+      - ./output:/output
+
+  summarizer:
+    build:
+      context: ./agents/summarizer
+    env_file:
+      - .env
+    depends_on:
+      ingestor:
+        condition: service_completed_successfully
+    volumes:
+      - ./data:/data
+      - ./output:/output
+
+  prioritizer:
+    build:
+      context: ./agents/prioritizer
+    env_file:
+      - .env
+    depends_on:
+      summarizer:
+        condition: service_completed_successfully
+    volumes:
+      - ./data:/data
+      - ./output:/output
+
+  formatter:
+    build:
+      context: ./agents/formatter
+    env_file:
+      - .env
+    depends_on:
+      prioritizer:
+        condition: service_completed_successfully
+    volumes:
+      - ./data:/data
+      - ./output:/output
